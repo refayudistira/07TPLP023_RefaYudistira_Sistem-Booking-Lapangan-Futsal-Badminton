@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" fill="none">
+  <defs>
+    <linearGradient id="arenaBg" x1="0" y1="0" x2="920" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070D19"/>
+      <stop offset="50%" stop-color="#0E1B36"/>
+      <stop offset="100%" stop-color="#070D19"/>
+    </linearGradient>
+    <radialGradient id="limeGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(460 310) rotate(90) scale(260 380)">
+      <stop stop-color="#A3E635" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#A3E635" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="courtSurface" x1="120" y1="120" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#132A4A"/>
+      <stop offset="100%" stop-color="#0B1930"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="620" rx="28" fill="url(#arenaBg)"/>
+  <ellipse cx="460" cy="310" rx="380" ry="250" fill="url(#limeGlow)"/>
+
+  <!-- Perspective Arena Floor -->
+  <path d="M165 135 H755 L845 505 H75 L165 135Z" fill="url(#courtSurface)" stroke="#A3E635" stroke-width="3"/>
+  <!-- Midline -->
+  <line x1="460" y1="135" x2="460" y2="505" stroke="#A3E635" stroke-width="2.5" stroke-opacity="0.9"/>
+  <!-- Center Circle -->
+  <ellipse cx="460" cy="312" rx="76" ry="54" stroke="#A3E635" stroke-width="2.5"/>
+  <circle cx="460" cy="312" r="6" fill="#A3E635"/>
+  <!-- Penalty Areas -->
+  <path d="M138 228 H235 L220 402 H102" stroke="#E2E8F0" stroke-opacity="0.65" stroke-width="2.2" fill="none"/>
+  <path d="M782 228 H685 L700 402 H818" stroke="#E2E8F0" stroke-opacity="0.65" stroke-width="2.2" fill="none"/>
+
+  <!-- Stadium Floodlights -->
+  <rect x="190" y="54" width="120" height="12" rx="6" fill="#1E293B"/>
+  <circle cx="212" cy="60" r="3" fill="#A3E635"/>
+  <circle cx="236" cy="60" r="3" fill="#A3E635"/>
+  <circle cx="260" cy="60" r="3" fill="#A3E635"/>
+  <circle cx="284" cy="60" r="3" fill="#A3E635"/>
+
+  <rect x="610" y="54" width="120" height="12" rx="6" fill="#1E293B"/>
+  <circle cx="632" cy="60" r="3" fill="#A3E635"/>
+  <circle cx="656" cy="60" r="3" fill="#A3E635"/>
+  <circle cx="680" cy="60" r="3" fill="#A3E635"/>
+  <circle cx="704" cy="60" r="3" fill="#A3E635"/>
+
+  <!-- Floating Tech Scoreboard Tag -->
+  <rect x="330" y="42" width="260" height="44" rx="12" fill="#0B1324" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="358" cy="64" r="5" fill="#A3E635"/>
+  <text x="374" y="69" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">LIVE ARENA AVAILABILITY</text>
+
+  <text x="460" y="566" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="13" font-weight="600" letter-spacing="3">COURTEASE SMART SPORTS ARENA</text>
+</svg>
