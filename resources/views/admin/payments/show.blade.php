@@ -15,11 +15,11 @@
         @if($payment->proof_path)
             <div class="rounded-2xl bg-navy-950 border border-slate-800 p-4 text-center">
                 @if(\Illuminate\Support\Str::endsWith(strtolower($payment->proof_path), '.pdf'))
-                    <a href="{{ asset('storage/'.$payment->proof_path) }}" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-lime-400 text-navy-950 font-extrabold text-sm">
+                    <a href="{{ route('admin.payments.proof', $payment) }}" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-lime-400 text-navy-950 font-extrabold text-sm">
                         <i data-lucide="file-text" class="w-4 h-4"></i> Buka File Bukti PDF
                     </a>
                 @else
-                    <img src="{{ asset('storage/'.$payment->proof_path) }}" alt="Bukti Pembayaran" class="max-h-[460px] mx-auto rounded-xl object-contain">
+                    <img src="{{ route('admin.payments.proof', $payment) }}" alt="Bukti Pembayaran" class="max-h-[460px] mx-auto rounded-xl object-contain">
                 @endif
             </div>
         @else

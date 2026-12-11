@@ -60,13 +60,14 @@
 
         <div class="rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 border border-lime-400/30 p-5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-300">Total Pendapatan</span>
+                <span class="text-xs font-semibold text-slate-300">Pembayaran Diterima</span>
                 <div class="w-9 h-9 rounded-xl bg-lime-400 text-navy-950 flex items-center justify-center">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
             </div>
             <p class="text-xl font-extrabold text-lime-400 mt-2">Rp{{ number_format($dashboard['total_revenue'], 0, ',', '.') }}</p>
             <p class="text-[11px] text-slate-400 mt-1">Bulan ini: Rp{{ number_format($dashboard['month_revenue'], 0, ',', '.') }}</p>
+            <p class="text-[10px] text-slate-500 mt-1">Termasuk booking batal yang pembayarannya belum direfund.</p>
         </div>
     </div>
 
@@ -76,7 +77,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-base font-extrabold text-white">Grafik Pendapatan 7 Hari Terakhir</h2>
-                    <p class="text-xs text-slate-400">Akumulasi transaksi terkonfirmasi dan selesai berdasarkan tanggal main</p>
+                    <p class="text-xs text-slate-400">Akumulasi pembayaran berstatus Lunas berdasarkan tanggal main</p>
                 </div>
                 <a href="{{ route('admin.reports.index') }}" class="text-xs font-bold text-lime-400 hover:underline">Laporan Lengkap</a>
             </div>

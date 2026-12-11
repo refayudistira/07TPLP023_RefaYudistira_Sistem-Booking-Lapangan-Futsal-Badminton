@@ -30,11 +30,14 @@ class BookingSeeder extends Seeder
             return;
         }
 
-        // Create sample receipt SVG in storage/app/public/payment-proofs so admin can preview proof images
-        Storage::disk('public')->put(
+        // Simpan bukti demo pada disk private agar hanya dapat diakses melalui route terotorisasi.
+        Storage::disk('local')->put(
             'payment-proofs/sample-transfer-receipt.svg',
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520" fill="none"><rect width="420" height="520" rx="16" fill="#F8FAFC"/><rect x="24" y="24" width="372" height="472" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><rect x="24" y="24" width="372" height="72" rx="12" fill="#0F172A"/><text x="210" y="66" text-anchor="middle" fill="#A3E635" font-family="sans-serif" font-size="18" font-weight="700">BUKTI TRANSFER BANK</text><text x="48" y="136" fill="#64748B" font-family="sans-serif" font-size="12">STATUS TRANSAKSI</text><text x="48" y="160" fill="#16A34A" font-family="sans-serif" font-size="16" font-weight="700">BERHASIL</text><line x1="48" y1="184" x2="372" y2="184" stroke="#E2E8F0"/><text x="48" y="218" fill="#64748B" font-family="sans-serif" font-size="12">TUJUAN TRANSFER</text><text x="48" y="240" fill="#0F172A" font-family="sans-serif" font-size="14" font-weight="600">BCA 8830-4512-9011</text><text x="48" y="260" fill="#475569" font-family="sans-serif" font-size="12">PT CourtEase Arena Indonesia</text><text x="48" y="302" fill="#64748B" font-family="sans-serif" font-size="12">NOMINAL TRANSFER</text><text x="48" y="328" fill="#0F172A" font-family="sans-serif" font-size="22" font-weight="700">SESUAI TAGIHAN</text><line x1="48" y1="360" x2="372" y2="360" stroke="#E2E8F0"/><text x="48" y="396" fill="#64748B" font-family="sans-serif" font-size="11">REFERENSI: TRX-COURTEASE-DEMO</text><text x="48" y="420" fill="#64748B" font-family="sans-serif" font-size="11">Diverifikasi via Mobile Banking</text></svg>'
         );
+
+        // Hapus salinan publik lama agar bukti demo hanya tersedia melalui route privat.
+        Storage::disk('public')->delete('payment-proofs/sample-transfer-receipt.svg');
 
         // Maintenances (including today / tomorrow)
         $maintenances = [

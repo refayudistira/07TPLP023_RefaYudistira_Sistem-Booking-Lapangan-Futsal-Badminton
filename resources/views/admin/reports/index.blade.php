@@ -63,10 +63,15 @@
     </form>
 
     {{-- Summary KPIs --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         <div class="rounded-2xl bg-navy-800 border border-slate-800 p-5">
-            <p class="text-xs text-slate-400">Total Pendapatan</p>
+            <p class="text-xs text-slate-400">Total Pembayaran Diterima (Lunas)</p>
             <p class="text-2xl font-extrabold text-lime-400 mt-1">Rp{{ number_format($report['summary']['total_revenue'], 0, ',', '.') }}</p>
+        </div>
+        <div class="rounded-2xl bg-navy-800 border border-slate-800 p-5">
+            <p class="text-xs text-slate-400">Pembayaran Lunas dari Booking Batal</p>
+            <p class="text-xl font-extrabold text-amber-400 mt-1">Rp{{ number_format($report['summary']['cancelled_paid_revenue'], 0, ',', '.') }}</p>
+            <p class="text-[10px] text-slate-500 mt-1">Belum dikurangi refund di luar sistem.</p>
         </div>
         <div class="rounded-2xl bg-navy-800 border border-slate-800 p-5">
             <p class="text-xs text-slate-400">Booking Berhasil</p>
@@ -150,8 +155,9 @@
                         <th class="px-5 py-3.5">Tanggal</th>
                         <th class="px-5 py-3.5">Pelanggan</th>
                         <th class="px-5 py-3.5">Lapangan</th>
-                        <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5 text-right">Total</th>
+                        <th class="px-5 py-3.5">Status Booking</th>
+                        <th class="px-5 py-3.5">Status Pembayaran</th>
+                        <th class="px-5 py-3.5 text-right">Tagihan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/80">
@@ -162,10 +168,17 @@
                             <td class="px-5 py-3.5 text-white">{{ $b->user->name }}</td>
                             <td class="px-5 py-3.5 text-slate-300">{{ $b->court->name }}</td>
                             <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-full border {{ $b->statusBadgeClass() }}">{{ $b->statusLabel() }}</span></td>
+                            <td class="px-5 py-3.5">
+                                @if($b->latestPayment)
+                                    <span class="px-2 py-0.5 rounded-full border {{ $b->latestPayment->statusBadgeClass() }}">{{ $b->latestPayment->statusLabel() }}</span>
+                                @else
+                                    <span class="text-slate-500">Belum ada</span>
+                                @endif
+                            </td>
                             <td class="px-5 py-3.5 text-right font-bold text-white">Rp{{ number_format($b->total_amount, 0, ',', '.') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Tidak ada data transaksi pada periode ini.</td></tr>
+                        <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada data transaksi pada periode ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>

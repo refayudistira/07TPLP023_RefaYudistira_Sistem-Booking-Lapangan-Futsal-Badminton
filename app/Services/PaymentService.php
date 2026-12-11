@@ -7,8 +7,10 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PaymentService
 {
@@ -32,44 +34,65 @@ class PaymentService
             ]);
         }
 
-        $proofPath = $file->store('payment-proofs', 'public');
+        // Bukti pembayaran disimpan pada disk local (storage/app/private), bukan public.
+        $proofPath = $file->store('payment-proofs', 'local');
 
-        return DB::transaction(function () use ($booking, $data, $proofPath) {
-            $lockedBooking = Booking::query()->where('id', $booking->id)->lockForUpdate()->firstOrFail();
-            $latestPayment = $lockedBooking->latestPayment;
-
-            if ($latestPayment && $latestPayment->status === Payment::STATUS_UNPAID) {
-                $latestPayment->update([
-                    'bank_name' => $data['bank_name'],
-                    'account_name' => $data['account_name'],
-                    'transfer_reference' => $data['transfer_reference'] ?? null,
-                    'proof_path' => $proofPath,
-                    'status' => Payment::STATUS_PENDING_VERIFICATION,
-                    'rejection_reason' => null,
-                    'uploaded_at' => now(),
-                ]);
-                $payment = $latestPayment;
-            } else {
-                $payment = Payment::create([
-                    'booking_id' => $lockedBooking->id,
-                    'payment_code' => $this->generatePaymentCode(),
-                    'amount' => $lockedBooking->total_amount,
-                    'bank_name' => $data['bank_name'],
-                    'account_name' => $data['account_name'],
-                    'transfer_reference' => $data['transfer_reference'] ?? null,
-                    'proof_path' => $proofPath,
-                    'status' => Payment::STATUS_PENDING_VERIFICATION,
-                    'uploaded_at' => now(),
-                ]);
-            }
-
-            $lockedBooking->update([
-                'status' => Booking::STATUS_PENDING_VERIFICATION,
-                'expires_at' => null,
+        if (! $proofPath) {
+            throw ValidationException::withMessages([
+                'proof' => 'Bukti pembayaran gagal disimpan. Silakan coba unggah kembali.',
             ]);
+        }
 
-            return $payment->fresh();
-        });
+        try {
+            return DB::transaction(function () use ($booking, $data, $proofPath) {
+                $lockedBooking = Booking::query()->where('id', $booking->id)->lockForUpdate()->firstOrFail();
+                $lockedBooking->load('latestPayment');
+
+                if (! $lockedBooking->canUploadPayment()) {
+                    throw ValidationException::withMessages([
+                        'proof' => 'Status pemesanan sudah berubah. Muat ulang halaman sebelum mengunggah bukti pembayaran.',
+                    ]);
+                }
+
+                $latestPayment = $lockedBooking->latestPayment;
+
+                if ($latestPayment && $latestPayment->status === Payment::STATUS_UNPAID) {
+                    $latestPayment->update([
+                        'bank_name' => $data['bank_name'],
+                        'account_name' => $data['account_name'],
+                        'transfer_reference' => $data['transfer_reference'] ?? null,
+                        'proof_path' => $proofPath,
+                        'status' => Payment::STATUS_PENDING_VERIFICATION,
+                        'rejection_reason' => null,
+                        'uploaded_at' => now(),
+                    ]);
+                    $payment = $latestPayment;
+                } else {
+                    $payment = Payment::create([
+                        'booking_id' => $lockedBooking->id,
+                        'payment_code' => $this->generatePaymentCode(),
+                        'amount' => $lockedBooking->total_amount,
+                        'bank_name' => $data['bank_name'],
+                        'account_name' => $data['account_name'],
+                        'transfer_reference' => $data['transfer_reference'] ?? null,
+                        'proof_path' => $proofPath,
+                        'status' => Payment::STATUS_PENDING_VERIFICATION,
+                        'uploaded_at' => now(),
+                    ]);
+                }
+
+                $lockedBooking->update([
+                    'status' => Booking::STATUS_PENDING_VERIFICATION,
+                    'expires_at' => null,
+                ]);
+
+                return $payment->fresh();
+            });
+        } catch (Throwable $exception) {
+            // Hindari file yatim ketika transaksi database gagal/rollback.
+            Storage::disk('local')->delete($proofPath);
+            throw $exception;
+        }
     }
 
     /**

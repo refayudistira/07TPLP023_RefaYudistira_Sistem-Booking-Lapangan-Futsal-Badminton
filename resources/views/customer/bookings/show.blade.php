@@ -129,11 +129,11 @@
                             <div class="pt-2">
                                 <span class="text-slate-400 block mb-1.5">Bukti Transfer Terunggah:</span>
                                 @if(\Illuminate\Support\Str::endsWith(strtolower($latest->proof_path), '.pdf'))
-                                    <a href="{{ asset('storage/'.$latest->proof_path) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-lime-400 font-bold">
+                                    <a href="{{ route('customer.payments.proof', $latest) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-lime-400 font-bold">
                                         <i data-lucide="file-text" class="w-4 h-4"></i> Lihat Dokumen PDF
                                     </a>
                                 @else
-                                    <img src="{{ asset('storage/'.$latest->proof_path) }}" alt="Bukti Transfer" class="w-full max-h-56 object-contain rounded-xl border border-slate-700 bg-navy-950 p-2">
+                                    <img src="{{ route('customer.payments.proof', $latest) }}" alt="Bukti Transfer" class="w-full max-h-56 object-contain rounded-xl border border-slate-700 bg-navy-950 p-2">
                                 @endif
                             </div>
                         @endif

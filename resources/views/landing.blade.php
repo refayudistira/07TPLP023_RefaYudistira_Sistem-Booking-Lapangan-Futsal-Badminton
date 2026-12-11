@@ -104,7 +104,11 @@
                 <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-300">
                     <span>Mulai dari</span>
                     <span class="text-base font-extrabold text-lime-400">
-                        Rp{{ number_format($type->slug === 'futsal' ? ($futsalMin ?? 100000) : ($badmintonMin ?? 30000), 0, ',', '.') }}/jam
+                        @if(($priceRangeByType->get($type->slug)['min_price'] ?? null) !== null)
+                            Rp{{ number_format($priceRangeByType->get($type->slug)['min_price'], 0, ',', '.') }}/jam
+                        @else
+                            Harga belum tersedia
+                        @endif
                     </span>
                 </div>
             </a>
@@ -176,53 +180,42 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="rounded-2xl bg-navy-900 border border-slate-800 p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="trophy" class="w-5 h-5 text-lime-400"></i>
-                        Lapangan Futsal
-                    </h3>
-                    <span class="text-xs px-2.5 py-1 rounded-full bg-lime-400/10 text-lime-400 font-bold">Vinyl & Interlock</span>
+            @forelse($pricingCards as $card)
+                <div class="rounded-2xl bg-navy-900 border border-slate-800 p-6">
+                    <div class="flex items-center justify-between mb-4 gap-3">
+                        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="{{ $card['type']->slug === 'futsal' ? 'trophy' : 'feather' }}" class="w-5 h-5 text-lime-400"></i>
+                            Lapangan {{ $card['type']->name }}
+                        </h3>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-lime-400/10 text-lime-400 font-bold">Tarif Aktif</span>
+                    </div>
+                    @if($card['has_courts'] && $card['rules']->isNotEmpty())
+                        <div class="space-y-3 text-sm">
+                            @foreach($card['rules'] as $rule)
+                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 py-2 border-b border-slate-800 last:border-0">
+                                    <div>
+                                        <span class="text-slate-200 font-semibold block">{{ $rule['name'] }}</span>
+                                        <span class="text-xs text-slate-500">{{ $rule['day_label'] }} • {{ $rule['period'] }}</span>
+                                    </div>
+                                    <span class="font-bold text-lime-400 whitespace-nowrap">
+                                        @if($rule['min_price'] === $rule['max_price'])
+                                            Rp{{ number_format($rule['min_price'], 0, ',', '.') }}/jam
+                                        @else
+                                            Rp{{ number_format($rule['min_price'], 0, ',', '.') }}–{{ number_format($rule['max_price'], 0, ',', '.') }}/jam
+                                        @endif
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-sm text-slate-400">Belum ada lapangan aktif atau aturan tarif yang tersedia.</p>
+                    @endif
                 </div>
-                <div class="space-y-3 text-sm">
-                    <div class="flex justify-between py-2 border-b border-slate-800">
-                        <span class="text-slate-300">Siang Weekday (07:00 – 17:00)</span>
-                        <span class="font-bold text-white">Mulai Rp95.000/jam</span>
-                    </div>
-                    <div class="flex justify-between py-2 border-b border-slate-800">
-                        <span class="text-slate-300">Malam / Peak Hour (17:00 – 23:00)</span>
-                        <span class="font-bold text-lime-400">Mulai Rp140.000/jam</span>
-                    </div>
-                    <div class="flex justify-between py-2">
-                        <span class="text-slate-300">Akhir Pekan (Sabtu – Minggu)</span>
-                        <span class="font-bold text-white">Mulai Rp120.000/jam</span>
-                    </div>
+            @empty
+                <div class="md:col-span-2 rounded-2xl bg-navy-900 border border-slate-800 p-6 text-sm text-slate-400">
+                    Informasi tarif belum tersedia.
                 </div>
-            </div>
-
-            <div class="rounded-2xl bg-navy-900 border border-slate-800 p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="feather" class="w-5 h-5 text-lime-400"></i>
-                        Lapangan Badminton
-                    </h3>
-                    <span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-400 font-bold">Karpet BWF</span>
-                </div>
-                <div class="space-y-3 text-sm">
-                    <div class="flex justify-between py-2 border-b border-slate-800">
-                        <span class="text-slate-300">Siang Weekday (07:00 – 17:00)</span>
-                        <span class="font-bold text-white">Mulai Rp30.000/jam</span>
-                    </div>
-                    <div class="flex justify-between py-2 border-b border-slate-800">
-                        <span class="text-slate-300">Malam / Peak Hour (17:00 – 23:00)</span>
-                        <span class="font-bold text-lime-400">Mulai Rp45.000/jam</span>
-                    </div>
-                    <div class="flex justify-between py-2">
-                        <span class="text-slate-300">Akhir Pekan (Sabtu – Minggu)</span>
-                        <span class="font-bold text-white">Mulai Rp40.000/jam</span>
-                    </div>
-                </div>
-            </div>
+            @endforelse
         </div>
     </div>
 </section>

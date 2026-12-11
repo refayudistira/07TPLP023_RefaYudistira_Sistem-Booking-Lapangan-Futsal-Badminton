@@ -1,0 +1,28 @@
+COURTEASE REPAIR PATCH — INSTRUKSI PEMASANGAN
+
+Patch ini berisi file yang telah diperbaiki dari proyek CourtEase. Patch dibuat dari salinan kerja; backup original tidak diubah.
+
+CARA MENERAPKAN:
+1. Buat salinan cadangan folder proyek lokal Anda terlebih dahulu.
+2. Ekstrak isi ZIP patch ini langsung ke folder root proyek Laravel Anda (folder yang berisi artisan, composer.json, app/, routes/, dan resources/).
+3. Izinkan file dengan nama sama ditimpa oleh versi patch.
+4. JANGAN hapus file .env atau folder vendor dari folder kerja lokal Anda.
+5. Jalankan: php artisan optimize:clear
+6. Jalankan: php artisan route:list --path=payments
+7. Untuk database lama yang menyimpan bukti pembayaran pada public storage, jalankan terlebih dahulu:
+   php artisan courtease:migrate-payment-proofs --dry-run
+   Periksa hasilnya. Jika path dan jumlah file masuk akal, jalankan:
+   php artisan courtease:migrate-payment-proofs
+   Perintah migrasi hanya menghapus salinan publik setelah isi salinan privat terverifikasi identik.
+
+PENGUJIAN:
+- Aktifkan ekstensi PHP dom, mbstring, xmlwriter, pdo_mysql, dan pdo_sqlite sesuai kebutuhan lingkungan Anda.
+- Jalankan: php artisan test
+- Pastikan MySQL/MariaDB berjalan dan database terkonfigurasi.
+- Jangan jalankan migrate:fresh pada database yang berisi data penting.
+
+CATATAN:
+- Patch tidak berisi .env, vendor/, node_modules/, atau .git/.
+- File .env, vendor/, dan .git pada folder kerja lokal tetap dipertahankan.
+- README proyek juga diperbarui.
+- Remote GitHub tidak dapat disiapkan tanpa URL repository milik Anda.

@@ -56,7 +56,8 @@ class ReportController extends Controller
                 'Olahraga',
                 'Lapangan',
                 'Status Booking',
-                'Total Pembayaran (Rp)',
+                'Status Pembayaran',
+                'Jumlah Pembayaran Lunas (Rp)',
             ]);
 
             foreach ($report['bookings'] as $booking) {
@@ -70,7 +71,10 @@ class ReportController extends Controller
                     $booking->court->courtType->name ?? '-',
                     $booking->court->name ?? '-',
                     $booking->statusLabel(),
-                    $booking->total_amount,
+                    $booking->latestPayment?->statusLabel() ?? 'Belum ada pembayaran',
+                    $booking->latestPayment?->status === \App\Models\Payment::STATUS_PAID
+                        ? $booking->latestPayment->amount
+                        : 0,
                 ]);
             }
 

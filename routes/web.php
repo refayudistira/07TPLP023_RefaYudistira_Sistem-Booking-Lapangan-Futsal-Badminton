@@ -18,6 +18,7 @@ use App\Http\Controllers\Customer\HomeController as CustomerHomeController;
 use App\Http\Controllers\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PaymentProofController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik & Eksplorasi Lapangan
@@ -54,6 +55,7 @@ Route::prefix('customer')
 
         Route::get('/bookings/{booking}/payment', [CustomerPaymentController::class, 'create'])->name('payments.create');
         Route::post('/bookings/{booking}/payment', [CustomerPaymentController::class, 'store'])->name('payments.store');
+        Route::get('/payments/{payment}/proof', [PaymentProofController::class, 'customer'])->name('payments.proof');
 
         Route::get('/profile', [CustomerProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [CustomerProfileController::class, 'update'])->name('profile.update');
@@ -95,6 +97,7 @@ Route::prefix('admin')
         // Verifikasi Pembayaran
         Route::get('/payments', [AdminPaymentVerificationController::class, 'index'])->name('payments.index');
         Route::get('/payments/{payment}', [AdminPaymentVerificationController::class, 'show'])->name('payments.show');
+        Route::get('/payments/{payment}/proof', [PaymentProofController::class, 'admin'])->name('payments.proof');
         Route::post('/payments/{payment}/approve', [AdminPaymentVerificationController::class, 'approve'])->name('payments.approve');
         Route::post('/payments/{payment}/reject', [AdminPaymentVerificationController::class, 'reject'])->name('payments.reject');
 

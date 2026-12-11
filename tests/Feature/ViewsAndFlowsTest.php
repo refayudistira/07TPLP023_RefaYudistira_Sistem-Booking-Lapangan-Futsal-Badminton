@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\AvailabilityService;
+use App\Models\PricingRule;
+use App\Services\ReportService;
 use Database\Seeders\BankAccountSeeder;
 use Database\Seeders\BookingSeeder;
 use Database\Seeders\CourtSeeder;
@@ -74,6 +76,7 @@ class ViewsAndFlowsTest extends TestCase
     public function test_payment_rejection_allows_reupload_and_overdue_booking_expires(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
         $customer = User::where('email', 'nadia@courtease.id')->firstOrFail();
@@ -113,4 +116,64 @@ class ViewsAndFlowsTest extends TestCase
         $unpaidBooking->refresh();
         $this->assertEquals(Booking::STATUS_EXPIRED, $unpaidBooking->status);
     }
+
+    public function test_payment_proofs_are_private_and_only_accessible_to_owner_or_admin(): void
+    {
+        $payment = Payment::whereNotNull('proof_path')->firstOrFail();
+        $owner = $payment->booking->user;
+        $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
+        $otherCustomer = User::where('role', User::ROLE_CUSTOMER)
+            ->where('id', '!=', $owner->id)
+            ->firstOrFail();
+
+        $this->actingAs($owner)
+            ->get(route('customer.payments.proof', $payment))
+            ->assertOk();
+
+        $this->actingAs($otherCustomer)
+            ->get(route('customer.payments.proof', $payment))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get(route('admin.payments.proof', $payment))
+            ->assertOk();
+    }
+
+    public function test_paid_cancelled_booking_remains_visible_in_received_payment_report(): void
+    {
+        $booking = Booking::where('status', Booking::STATUS_COMPLETED)->firstOrFail();
+        $payment = $booking->latestPayment;
+        $this->assertNotNull($payment);
+        $this->assertEquals(Payment::STATUS_PAID, $payment->status);
+
+        $booking->update([
+            'status' => Booking::STATUS_CANCELLED,
+            'cancellation_reason' => 'Pembatalan untuk pengujian pencatatan pembayaran.',
+            'cancelled_at' => now(),
+        ]);
+
+        $report = app(ReportService::class)->getReportData([
+            'start_date' => $booking->booking_date->toDateString(),
+            'end_date' => $booking->booking_date->toDateString(),
+        ]);
+
+        $this->assertSame((int) $payment->amount, $report['summary']['total_revenue']);
+        $this->assertSame((int) $payment->amount, $report['summary']['cancelled_paid_revenue']);
+        $this->assertSame(1, $report['summary']['cancelled_bookings']);
+    }
+
+    public function test_landing_page_displays_active_pricing_rules_from_database(): void
+    {
+        $rule = PricingRule::firstOrFail();
+        $rule->update([
+            'name' => 'Tarif Dinamis Uji Database',
+            'price_per_hour' => 123456,
+        ]);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertSee('Tarif Dinamis Uji Database')
+            ->assertSee('Rp123.456/jam');
+    }
+
 }

@@ -11,7 +11,7 @@
 - **Kalender Ketersediaan Real-Time**: Pengecekan slot per jam (`Tersedia`, `Terpesan`, `Pemeliharaan`, `Lewat`) beserta estimasi tarif otomatis.
 - **Sistem Booking Anti-Bentrok**: Validasi backend di dalam `DB::transaction()` dengan `lockForUpdate()` agar satu lapangan tidak dapat dipesan ganda pada waktu yang bertabrakan.
 - **Tarif Dinamis & Snapshot**: Perhitungan otomatis per jam berdasarkan hari biasa/akhir pekan dan jam normal/peak hour, tersimpan sebagai snapshot pada `booking_price_details`.
-- **Pembayaran Manual & Riwayat**: Informasi rekening transfer, unggah bukti pembayaran (JPG/PNG/WEBP/PDF), pelacakan status verifikasi, dan pembatalan sesuai batas waktu.
+- **Pembayaran Manual & Riwayat**: Informasi rekening transfer, unggah bukti pembayaran (JPG/PNG/WEBP/PDF) ke penyimpanan privat, akses bukti melalui route yang memeriksa hak akses, pelacakan status verifikasi, dan pembatalan sesuai batas waktu.
 
 ### Admin
 - **Dashboard Analitik**: KPI real-time (total lapangan, booking hari ini, antrian pembayaran & verifikasi, total pendapatan), grafik pendapatan 7 hari (Chart.js), lapangan terpopuler, dan aktivitas terbaru.
@@ -28,7 +28,8 @@
 - **PHP** >= 8.2
 - **Composer**
 - **MySQL / MariaDB**
-- **Ekstensi PHP**: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`
+- **Node.js dan npm** (untuk membangun aset frontend)
+- **Ekstensi PHP**: `pdo_mysql`, `pdo_sqlite` (untuk pengujian), `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `dom`, `xml`, `xmlwriter`, `ctype`, `json`
 
 ---
 
@@ -60,7 +61,7 @@
    DB_USERNAME=root
    DB_PASSWORD=
    ```
-   Pastikan database `courtease` sudah dibuat di MySQL/MariaDB.
+   Pastikan database `courtease` sudah dibuat di MySQL/MariaDB. Aktifkan ekstensi PHP yang tercantum pada bagian Kebutuhan Sistem (termasuk `dom`, `mbstring`, dan `xmlwriter` agar PHPUnit dapat berjalan).
 
 5. **Buat symlink storage, jalankan migrasi dan seeder**
    ```bash
@@ -68,11 +69,17 @@
    php artisan migrate --seed
    ```
 
-6. **Jalankan server lokal**
+6. **Instal dan bangun aset frontend**
+   ```bash
+   npm install
+   npm run build
+   ```
+
+7. **Jalankan server lokal**
    ```bash
    php artisan serve
    ```
-   Buka `http://127.0.0.1:8000` di browser.
+   Buka `http://127.0.0.1:8000` di browser. Untuk pengembangan frontend dengan hot reload, jalankan `npm run dev` pada terminal terpisah.
 
 ---
 
@@ -87,6 +94,12 @@
 
 ---
 
+## Keamanan Bukti Pembayaran
+
+Bukti pembayaran disimpan pada disk privat Laravel (`storage/app/private/payment-proofs`) dan tidak dipublikasikan melalui `public/storage`. File hanya dapat ditampilkan melalui route admin atau route pelanggan yang memeriksa kepemilikan booking.
+
+Untuk instalasi lama yang sebelumnya menyimpan bukti di `storage/app/public/payment-proofs`, periksa dahulu dengan `php artisan courtease:migrate-payment-proofs --dry-run`, lalu jalankan `php artisan courtease:migrate-payment-proofs` untuk memindahkan file lama ke penyimpanan privat. Perintah ini menghapus salinan publik hanya setelah salinan privat berhasil diverifikasi.
+
 ## Pengujian Otomatis
 
 Jalankan seluruh suite pengujian fungsional dengan perintah:
@@ -94,3 +107,8 @@ Jalankan seluruh suite pengujian fungsional dengan perintah:
 ```bash
 php artisan test
 ```
+
+
+## Berkas Pengumpulan
+
+Sertakan seluruh source code Laravel, migration/seeder, `composer.json`, `composer.lock`, `package.json`, `.env.example`, dan README ini. Jangan sertakan file `.env`, folder `vendor/`, `node_modules/`, atau file cache/log hasil pengembangan. Buat file `.env` baru dari `.env.example` pada komputer penerima.

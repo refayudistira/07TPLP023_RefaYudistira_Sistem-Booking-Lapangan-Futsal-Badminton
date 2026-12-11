@@ -217,6 +217,7 @@ class CourtEaseFunctionalTest extends TestCase
     public function test_11_12_13_and_14_payment_upload_admin_verification_status_flow_and_reports(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
         $customer = User::where('email', 'rizky@courtease.id')->firstOrFail();
@@ -253,7 +254,14 @@ class CourtEaseFunctionalTest extends TestCase
         $payment->refresh();
         $this->assertEquals(Booking::STATUS_PENDING_VERIFICATION, $booking->status);
         $this->assertEquals(Payment::STATUS_PENDING_VERIFICATION, $payment->status);
-        Storage::disk('public')->assertExists($payment->proof_path);
+        Storage::disk('local')->assertExists($payment->proof_path);
+        Storage::disk('public')->assertMissing($payment->proof_path);
+
+        // Bukti hanya dapat diakses pemilik booking dan admin.
+        $this->actingAs($customer)->get(route('customer.payments.proof', $payment))->assertOk();
+        $otherCustomer = User::where('email', 'nadia@courtease.id')->firstOrFail();
+        $this->actingAs($otherCustomer)->get(route('customer.payments.proof', $payment))->assertForbidden();
+        $this->actingAs($admin)->get(route('admin.payments.proof', $payment))->assertOk();
 
         // Admin setujui pembayaran
         $this->actingAs($admin)
